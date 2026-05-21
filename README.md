@@ -93,6 +93,10 @@ lib/
 └── theme/         # Colors, typography, themes
 ```
 
+## Deployment (Vercel)
+
+See **[deployment.md](deployment.md)** for a step-by-step guide to deploy the Flutter web app to Vercel (env vars, Supabase auth URLs, SPA routing, troubleshooting).
+
 ## Tech stack
 
 - **State:** flutter_bloc / Cubit
