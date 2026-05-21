@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:lumora/core/utils/map_utils.dart';
+import 'package:lumora/services/analytics/analytics_events.dart';
+import 'package:lumora/services/analytics/analytics_service.dart';
 import 'package:lumora/services/storage/local_storage.dart';
 import 'package:lumora/services/supabase/supabase_service.dart';
 import 'package:lumora/shared/models/media_item.dart';
 import 'package:lumora/shared/models/person.dart';
 
 class BookmarkRepository {
-  BookmarkRepository(this._supabase, this._storage);
+  BookmarkRepository(this._supabase, this._storage, this._analytics);
   final SupabaseService _supabase;
   final LocalStorage _storage;
+  final AnalyticsService _analytics;
 
   static const _moviesKey = 'movie_bookmarks';
   static const _actorsKey = 'actor_bookmarks';
@@ -48,6 +53,16 @@ class BookmarkRepository {
           itemType: 'movie',
         );
       }
+      unawaited(
+        _analytics.capture(
+          AnalyticsEvents.bookmarkRemoved,
+          properties: {
+            'item_type': 'movie',
+            'item_id': id,
+            'title': item.title,
+          },
+        ),
+      );
     } else {
       final entry = {
         'item_id': id,
@@ -70,6 +85,16 @@ class BookmarkRepository {
           metadata: toStringKeyMap(entry['metadata']),
         );
       }
+      unawaited(
+        _analytics.capture(
+          AnalyticsEvents.bookmarkAdded,
+          properties: {
+            'item_type': item.mediaType.name,
+            'item_id': id,
+            'title': item.title,
+          },
+        ),
+      );
     }
   }
 
@@ -88,6 +113,16 @@ class BookmarkRepository {
           itemType: 'actor',
         );
       }
+      unawaited(
+        _analytics.capture(
+          AnalyticsEvents.bookmarkRemoved,
+          properties: {
+            'item_type': 'actor',
+            'item_id': id,
+            'name': person.name,
+          },
+        ),
+      );
     } else {
       final entry = {
         'item_id': id,
@@ -107,6 +142,16 @@ class BookmarkRepository {
           metadata: toStringKeyMap(entry['metadata']),
         );
       }
+      unawaited(
+        _analytics.capture(
+          AnalyticsEvents.bookmarkAdded,
+          properties: {
+            'item_type': 'actor',
+            'item_id': id,
+            'name': person.name,
+          },
+        ),
+      );
     }
   }
 

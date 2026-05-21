@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lumora/services/analytics/lumora_route_observer.dart';
 import 'package:lumora/app/app_shell.dart';
 import 'package:lumora/core/di/injection.dart';
 import 'package:lumora/features/actor/presentation/cubit/actor_detail_cubit.dart';
@@ -26,6 +27,7 @@ class AppRouter {
   static GoRouter create(AuthCubit authCubit) {
     return GoRouter(
       initialLocation: AppRoutes.home,
+      observers: [LumoraRouteObserver()],
       refreshListenable: _AuthRefresh(authCubit),
       redirect: (context, state) {
         final authState = authCubit.state;
@@ -42,14 +44,17 @@ class AppRouter {
       },
       routes: [
         GoRoute(
+          name: 'Login',
           path: AppRoutes.login,
           builder: (_, __) => const LoginPage(),
         ),
         GoRoute(
+          name: 'Sign Up',
           path: AppRoutes.signup,
           builder: (_, __) => const SignupPage(),
         ),
         GoRoute(
+          name: 'Forgot Password',
           path: AppRoutes.forgotPassword,
           builder: (_, __) => const ForgotPasswordPage(),
         ),
@@ -57,6 +62,7 @@ class AppRouter {
           builder: (context, state, child) => AppShell(child: child),
           routes: [
             GoRoute(
+              name: 'Home',
               path: AppRoutes.home,
               builder: (_, __) => BlocProvider(
                 create: (_) => getIt<HomeCubit>()..load(),
@@ -64,6 +70,7 @@ class AppRouter {
               ),
             ),
             GoRoute(
+              name: 'Search',
               path: AppRoutes.search,
               builder: (_, __) => BlocProvider(
                 create: (_) => getIt<SearchCubit>(),
@@ -71,14 +78,17 @@ class AppRouter {
               ),
             ),
             GoRoute(
+              name: 'Discover',
               path: AppRoutes.discover,
               builder: (_, __) => const DiscoverPage(),
             ),
             GoRoute(
+              name: 'Bookmarks',
               path: AppRoutes.bookmarks,
               builder: (_, __) => const BookmarksPage(),
             ),
             GoRoute(
+              name: 'Profile',
               path: AppRoutes.profile,
               builder: (_, __) => BlocProvider(
                 create: (_) => getIt<ProfileCubit>(),
@@ -88,6 +98,7 @@ class AppRouter {
           ],
         ),
         GoRoute(
+          name: 'Movie Detail',
           path: AppRoutes.movie,
           builder: (context, state) {
             final id = int.parse(state.pathParameters['id']!);
@@ -101,6 +112,7 @@ class AppRouter {
           },
         ),
         GoRoute(
+          name: 'Actor Detail',
           path: AppRoutes.actor,
           builder: (context, state) {
             final id = int.parse(state.pathParameters['id']!);

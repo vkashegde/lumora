@@ -24,4 +24,14 @@ class AppConfig {
       !supabaseAnonKey.contains('placeholder');
 
   static bool get isConfigured => hasTmdb && hasSupabase;
+
+  static String get posthogApiKey => dotenv.env['POSTHOG_API_KEY'] ?? '';
+  static String get posthogHost =>
+      dotenv.env['POSTHOG_HOST'] ?? 'https://us.i.posthog.com';
+
+  static bool get hasPosthog =>
+      posthogApiKey.isNotEmpty &&
+      !posthogApiKey.contains('placeholder');
+
+  static String get appVersion => dotenv.env['APP_VERSION'] ?? '1.0.0';
 }

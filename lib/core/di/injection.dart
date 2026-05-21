@@ -11,6 +11,7 @@ import 'package:lumora/features/search/presentation/cubit/search_cubit.dart';
 import 'package:lumora/features/profile/data/repositories/profile_repository.dart';
 import 'package:lumora/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:lumora/features/settings/presentation/cubit/theme_cubit.dart';
+import 'package:lumora/services/analytics/analytics_service.dart';
 import 'package:lumora/services/storage/local_storage.dart';
 import 'package:lumora/services/supabase/supabase_service.dart';
 import 'package:lumora/services/tmdb/tmdb_api.dart';
@@ -24,22 +25,23 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton(() => MovieRepository(getIt()));
   getIt.registerLazySingleton(LocalStorage.new);
   getIt.registerLazySingleton(SupabaseService.new);
+  getIt.registerLazySingleton(AnalyticsService.new);
 
   // Repositories
   getIt.registerLazySingleton(
-    () => BookmarkRepository(getIt(), getIt()),
+    () => BookmarkRepository(getIt(), getIt(), getIt()),
   );
   getIt.registerLazySingleton(() => ProfileRepository(getIt()));
 
   // Cubits
   getIt.registerLazySingleton(
-    () => ThemeCubit(getIt(), getIt(), getIt()),
+    () => ThemeCubit(getIt(), getIt(), getIt(), getIt()),
   );
-  getIt.registerLazySingleton(() => AuthCubit(getIt()));
+  getIt.registerLazySingleton(() => AuthCubit(getIt(), getIt()));
   getIt.registerFactory(() => HomeCubit(getIt()));
-  getIt.registerFactory(() => SearchCubit(getIt(), getIt()));
-  getIt.registerFactory(() => MovieDetailCubit(getIt(), getIt()));
-  getIt.registerFactory(() => ActorDetailCubit(getIt(), getIt()));
+  getIt.registerFactory(() => SearchCubit(getIt(), getIt(), getIt()));
+  getIt.registerFactory(() => MovieDetailCubit(getIt(), getIt(), getIt()));
+  getIt.registerFactory(() => ActorDetailCubit(getIt(), getIt(), getIt()));
   getIt.registerLazySingleton(() => BookmarksCubit(getIt()));
-  getIt.registerFactory(() => ProfileCubit(getIt()));
+  getIt.registerFactory(() => ProfileCubit(getIt(), getIt()));
 }

@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lumora/features/profile/data/repositories/profile_repository.dart';
+import 'package:lumora/services/analytics/analytics_events.dart';
+import 'package:lumora/services/analytics/analytics_service.dart';
 import 'package:lumora/features/profile/domain/entities/user_profile.dart';
 
 part 'profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit(this._repository) : super(const ProfileState());
+  ProfileCubit(this._repository, this._analytics) : super(const ProfileState());
 
   final ProfileRepository _repository;
+  final AnalyticsService _analytics;
 
   Future<void> load({
     required String userId,
@@ -72,6 +77,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       }
 
       emit(state.copyWith(status: ProfileStatus.loaded, profile: updated));
+      unawaited(_analytics.capture(AnalyticsEvents.profileUpdated));
     } catch (e) {
       emit(
         state.copyWith(

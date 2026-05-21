@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lumora/features/profile/data/repositories/profile_repository.dart';
+import 'package:lumora/services/analytics/analytics_events.dart';
+import 'package:lumora/services/analytics/analytics_service.dart';
 import 'package:lumora/services/storage/local_storage.dart';
 import 'package:lumora/services/supabase/supabase_service.dart';
 
@@ -12,6 +16,7 @@ class ThemeCubit extends Cubit<ThemeState> {
     this._storage,
     this._profiles,
     this._supabase,
+    this._analytics,
   ) : super(const ThemeState()) {
     _loadLocal();
   }
@@ -19,6 +24,7 @@ class ThemeCubit extends Cubit<ThemeState> {
   final LocalStorage _storage;
   final ProfileRepository _profiles;
   final SupabaseService _supabase;
+  final AnalyticsService _analytics;
 
   static const _hiveKey = 'theme_mode';
 
@@ -60,5 +66,12 @@ class ThemeCubit extends Cubit<ThemeState> {
     }
 
     emit(state.copyWith(mode: mode, isSyncing: false));
+
+    unawaited(
+      _analytics.capture(
+        AnalyticsEvents.themeChanged,
+        properties: {'theme_mode': mode.name},
+      ),
+    );
   }
 }

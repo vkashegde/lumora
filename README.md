@@ -23,6 +23,8 @@ cp .env.example .env
 | `TMDB_API_KEY` | [TMDb API](https://www.themoviedb.org/settings/api) key |
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_ANON_KEY` | Supabase anon public key |
+| `POSTHOG_API_KEY` | [PostHog](https://posthog.com) project API key (analytics disabled if omitted) |
+| `POSTHOG_HOST` | PostHog ingest host (`https://us.i.posthog.com` or `https://eu.i.posthog.com`) |
 
 3. Install dependencies and generate code:
 
@@ -54,6 +56,28 @@ If you already created `profiles` before `theme_mode` existed, also run [`supaba
 
 Without these tables, the app still works: bookmarks stay local, and the profile UI falls back to auth metadata.
 
+## Analytics (PostHog)
+
+With `POSTHOG_API_KEY` set, Lumora sends:
+
+- **Automatic**: screen views (`PosthogObserver` + named routes), app lifecycle, Flutter/native errors
+- **Auth**: sign in, sign up, sign out, password reset; user `identify` on login
+- **Content**: movie/TV/actor detail views, bookmark add/remove
+- **Search**: search performed, discover browse with filters
+- **Settings**: theme changes, profile updates
+
+Events are defined in `lib/services/analytics/analytics_events.dart`. The SDK is initialized from Dart (`.env`) with `AUTO_INIT` disabled on Android/iOS.
+
+**Platform notes:**
+
+| Platform | Transport |
+|----------|-----------|
+| Android / iOS / macOS | PostHog Flutter SDK |
+| Web (Chrome) | `posthog-js` (stub in `web/index.html` + Dart `posthog.init`) |
+| Windows / Linux desktop | HTTP capture API (SDK does not support desktop) |
+
+If you develop on **Windows**, run `flutter run -d chrome` for web testing, or use the built-in HTTP fallback (check debug console for `[Analytics] → event (http)`).
+
 ## Architecture
 
 Feature-first Clean Architecture:
@@ -64,7 +88,7 @@ lib/
 ├── core/          # Config, DI, network, utils
 ├── features/      # auth, home, search, movie, actor, bookmarks, profile, discover, settings
 ├── routing/       # GoRouter
-├── services/      # TMDb, Supabase, local storage
+├── services/      # TMDb, Supabase, PostHog analytics, local storage
 ├── shared/        # Models, reusable UI
 └── theme/         # Colors, typography, themes
 ```

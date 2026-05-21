@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lumora/core/constants/app_constants.dart';
 import 'package:lumora/core/utils/debouncer.dart';
 import 'package:lumora/core/utils/result.dart';
 import 'package:lumora/features/home/data/repositories/movie_repository.dart';
+import 'package:lumora/services/analytics/analytics_events.dart';
+import 'package:lumora/services/analytics/analytics_service.dart';
 import 'package:lumora/services/storage/local_storage.dart';
 import 'package:lumora/shared/models/media_item.dart';
 import 'package:lumora/shared/models/person.dart';
@@ -13,13 +17,15 @@ import 'package:lumora/shared/models/tmdb_genre.dart';
 part 'search_state.dart';
 
 class SearchCubit extends Cubit<SearchState> {
-  SearchCubit(this._repository, this._storage) : super(const SearchState()) {
+  SearchCubit(this._repository, this._storage, this._analytics)
+      : super(const SearchState()) {
     _loadHistory();
     loadGenres();
   }
 
   final MovieRepository _repository;
   final LocalStorage _storage;
+  final AnalyticsService _analytics;
   final _debouncer = Debouncer(duration: AppConstants.searchDebounce);
   int _searchGeneration = 0;
 
@@ -106,12 +112,25 @@ class SearchCubit extends Cubit<SearchState> {
 
       if (generation != _searchGeneration) return;
 
+      final filteredMovies = _filterByGenre(movies, filters.genreId);
+      final filteredTv = _filterByGenre(tv, filters.genreId);
+
       emit(
         state.copyWith(
           status: SearchStatus.loaded,
-          movies: _filterByGenre(movies, filters.genreId),
-          tvShows: _filterByGenre(tv, filters.genreId),
+          movies: filteredMovies,
+          tvShows: filteredTv,
           people: const [],
+        ),
+      );
+
+      unawaited(
+        _analytics.capture(
+          AnalyticsEvents.discoverBrowsed,
+          properties: {
+            'result_count': filteredMovies.length + filteredTv.length,
+            'media_type': filters.mediaType,
+          },
         ),
       );
     } catch (e) {
@@ -182,6 +201,17 @@ class SearchCubit extends Cubit<SearchState> {
           movieGenres: state.movieGenres,
           tvGenres: state.tvGenres,
           error: error,
+        ),
+      );
+
+      unawaited(
+        _analytics.capture(
+          AnalyticsEvents.searchPerformed,
+          properties: {
+            'query_length': trimmed.length,
+            'result_count': movies.length + tv.length + people.length,
+            'media_type': filters.mediaType,
+          },
         ),
       );
     } catch (e) {
