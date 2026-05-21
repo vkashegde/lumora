@@ -1,0 +1,73 @@
+name: lumora
+description: Premium cinematic cross-platform entertainment experience.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State
+  flutter_bloc: ^9.1.1
+  hydrated_bloc: ^10.0.0
+  equatable: ^2.0.7
+
+  # Routing
+  go_router: ^15.1.2
+
+  # Networking
+  dio: ^5.8.0+1
+  connectivity_plus: ^6.1.4
+
+  # Models
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.12.0
+
+  # Backend
+  supabase_flutter: ^2.9.0
+
+  # Local storage
+  hive_flutter: ^1.1.0
+  shared_preferences: ^2.5.3
+  path_provider: ^2.1.5
+
+  # UI & animations
+  responsive_framework: ^1.5.1
+  flutter_animate: ^4.5.2
+  animations: ^2.0.11
+  lottie: ^3.3.1
+  rive: ^0.13.20
+  cached_network_image: ^3.4.1
+  shimmer: ^3.0.0
+  palette_generator: ^0.3.3+5
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.1.0
+
+  # DI
+  get_it: ^8.0.3
+  injectable: ^2.5.0
+
+  # Utils
+  flutter_dotenv: ^5.2.1
+  intl: ^0.20.2
+  uuid: ^4.5.1
+  collection: ^1.19.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.15
+  freezed: ^3.0.6
+  json_serializable: ^6.9.5
+  injectable_generator: ^2.7.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+    - assets/lottie/
+    - .env

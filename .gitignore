@@ -1,0 +1,24 @@
+# Environment
+.env
+
+# Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+build/
+*.iml
+
+# Generated
+*.freezed.dart
+*.g.dart
+*.config.dart
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+supabase/
